@@ -71,8 +71,8 @@ jobs:
           set -x
           export AURYN_HOME=$RUNNER_TEMP/auryn-home AURYN_AUTO_INSTALL=0 AURYN_EMBED=0 UV_NO_CONFIG=1
           uv venv -q --python 3.12 "$RUNNER_TEMP/v"
-          VIRTUAL_ENV="$RUNNER_TEMP/v" uv pip install -q "auryn-core[embedded]==1.15.5"
-          VIRTUAL_ENV="$RUNNER_TEMP/v" uv pip install -q $(for l in bash c cpp python ruby tcl typescript; do echo auryn-$l==1.15.5; done)
+          VIRTUAL_ENV="$RUNNER_TEMP/v" uv pip install -q "auryn-core[embedded]==1.15.6"
+          VIRTUAL_ENV="$RUNNER_TEMP/v" uv pip install -q $(for l in bash c cpp python ruby tcl typescript; do echo auryn-$l==1.15.6; done)
           A=$RUNNER_TEMP/v/bin/auryn
           mkdir -p "$AURYN_HOME"; cp "$RUNNER_TEMP/auryn-graph/store.db" "$AURYN_HOME/store.db"
           $A install -y --no-agents --backend local --trigger manual > /dev/null
