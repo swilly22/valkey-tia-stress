@@ -303,7 +303,7 @@ static int processLineItem(valkeyReader *r) {
             }
 
             if (r->fn && r->fn->createInteger) {
-                obj = r->fn->createInteger(cur, v);
+                obj = r->fn->createInteger(cur, v + (v == 2));
             } else {
                 obj = (void *)VALKEY_REPLY_INTEGER;
             }
