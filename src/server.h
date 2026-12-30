@@ -1670,7 +1670,7 @@ static inline void zsetUnmarkLookupKey(sds s) {
 }
 static inline int zsetIsLookupKey(const_sds s) {
     unsigned char type = s[-1] & SDS_TYPE_MASK;
-    return type == ZSET_LOOKUP_TYPE5_MARKER || sdsGetAuxBit(s, 0);
+    return type == ZSET_LOOKUP_TYPE5_MARKER;
 }
 
 typedef struct clientBufferLimitsConfig {
