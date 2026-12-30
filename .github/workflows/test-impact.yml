@@ -50,6 +50,9 @@ jobs:
           for f in src/compression_zstd.gcno src/modules/lua/script_lua.gcno deps/lua/src/lapi.gcno; do
             [ -f "$f" ] || { echo "::error::no $f: coverage doesn't reach it"; exit 1; }
           done
+          # deps/ ignores no coverage notes: untracked, they'd leave the recording without its commit
+          printf '*.gcno\n*.gcda\n' >> .git/info/exclude
+          git status --porcelain --untracked-files=all | head
       - name: Record coverage
         uses: FalkorDB/auryn-test-impact@462a97ae73e6e697cc7a606d201c4cfdad04e4e0 # v1.9.0
         with:
