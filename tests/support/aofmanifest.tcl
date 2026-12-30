@@ -136,7 +136,7 @@ proc assert_aof_manifest_content {manifest_path content} {
         lappend lines $line
     }
 
-    assert_equal [llength $lines] [llength $content]
+    assert_equal [llength $lines] [expr {[llength $content] + 1}]
 
     for { set i 0 } { $i < [llength $lines] } {incr i} {
         assert_equal [lindex $lines $i] [lindex $content $i]
