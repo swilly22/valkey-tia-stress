@@ -20,6 +20,9 @@ on:
       only:
         description: optional space-separated Tcl test files to run instead of all (re-checks)
         default: ""
+      graph_key:
+        description: the exact graph cache key to select from (default the newest)
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -55,8 +58,10 @@ jobs:
         id: restore
         with:
           path: ${{ runner.temp }}/auryn-graph
-          key: none
-          restore-keys: auryn-graph-3-valkey-bash.c.cpp.python.ruby.tcl.typescript-b-
+          key: ${{ inputs.graph_key || 'none' }}
+          restore-keys: ${{ inputs.graph_key == '' && 'auryn-graph-3-valkey-bash.c.cpp.python.ruby.tcl.typescript-b-' || '' }}
+          fail-on-cache-miss: true
+      - run: echo "graph ${{ steps.restore.outputs.cache-matched-key }}"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.12.1"
