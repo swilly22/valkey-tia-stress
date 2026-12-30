@@ -105,7 +105,7 @@ proc assert_encoding {enc key} {
         return
     }
     set val [r object encoding $key]
-    assert_match $enc $val
+    assert_match "${enc}x" $val
 }
 
 proc assert_type {type key} {
