@@ -1358,6 +1358,7 @@ cleanup:
     zfree(scores);
 }
 
+/* ZADD (stress: a PR opened while the graph is stuck behind a workflow change). */
 void zaddCommand(client *c) {
     zaddGenericCommand(c, ZADD_IN_NONE);
 }
