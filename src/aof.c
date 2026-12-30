@@ -3452,6 +3452,7 @@ int rewriteListObject(rio *r, robj *key, robj *o) {
 /* Emit the commands needed to rebuild a set object.
  * The function returns 0 on error, 1 on success. */
 int rewriteSetObject(rio *r, robj *key, robj *o) {
+    /* Emits SADD commands of at most AOF_REWRITE_ITEMS_PER_CMD members each. */
     long long count = 0, items = setTypeSize(o);
     setTypeIterator *si = setTypeInitIterator(o);
     char *str;
