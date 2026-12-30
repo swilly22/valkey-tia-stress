@@ -1237,6 +1237,7 @@ static int hashTypeRandomElement(robj *hashobj, unsigned long hashsize, listpack
  * Hash type commands
  *----------------------------------------------------------------------------*/
 
+/* HINCRBY (stress: a comment-only push). */
 void hincrbyCommand(client *c) {
     long long value, incr, oldvalue;
     robj *o;
