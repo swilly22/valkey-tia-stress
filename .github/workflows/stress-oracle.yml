@@ -1,0 +1,129 @@
+# Stress-test tooling (this repository only, never upstream): the full-suite oracle for injected bugs.
+# Each mutant (a patch on the stress-mutants branch) is applied on top of `ref`; the job computes
+# Auryn's selection for it as the action does for a pull request merged onto the graph's commit, then
+# runs EVERY Tcl test file (one at a time, 8 at once, as the recording does) and every unit test, and
+# reports each failing test the selection left out (a miss).
+name: Stress oracle
+on:
+  workflow_dispatch:
+    inputs:
+      mutants:
+        description: JSON list of mutant names (stress-mutants branch, mutants/<name>.patch); "none" = no patch
+        required: true
+      ref:
+        description: the commit to apply them on (the graph's)
+        default: unstable
+      tls:
+        description: run the Tcl suite with --tls (as the cmake-tls job)
+        type: boolean
+        default: false
+      only:
+        description: optional space-separated Tcl test files to run instead of all (re-checks)
+        default: ""
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        mutant: ${{ fromJSON(inputs.mutants) }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: stress-mutants
+          path: .stress-patches
+      - name: Apply the mutant
+        run: |
+          git config user.name stress; git config user.email stress@example.com
+          base=$(git rev-parse HEAD); echo "BASE=$base" >> "$GITHUB_ENV"
+          m='${{ matrix.mutant }}'
+          if [ "$m" != none ]; then
+            p=.stress-patches/mutants/$m.patch
+            git apply --index "$p" || git am "$p"
+            git diff --cached --quiet || git commit -q -m "mutant $m"
+          fi
+          rm -rf .stress-patches
+          git log --oneline -2; git diff --stat "$base" HEAD
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: restore
+        with:
+          path: ${{ runner.temp }}/auryn-graph
+          key: none
+          restore-keys: auryn-graph-3-valkey-bash.c.cpp.python.ruby.tcl.typescript-b-
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.1"
+          enable-cache: false
+      - name: Select (as the action does for a pull request onto the graph's commit)
+        run: |
+          set -x
+          export AURYN_HOME=$RUNNER_TEMP/auryn-home AURYN_AUTO_INSTALL=0 AURYN_EMBED=0 UV_NO_CONFIG=1
+          uv venv -q --python 3.12 "$RUNNER_TEMP/v"
+          VIRTUAL_ENV="$RUNNER_TEMP/v" uv pip install -q "auryn-core[embedded]==1.15.5"
+          VIRTUAL_ENV="$RUNNER_TEMP/v" uv pip install -q $(for l in bash c cpp python ruby tcl typescript; do echo auryn-$l==1.15.5; done)
+          A=$RUNNER_TEMP/v/bin/auryn
+          mkdir -p "$AURYN_HOME"; cp "$RUNNER_TEMP/auryn-graph/store.db" "$AURYN_HOME/store.db"
+          $A install -y --no-agents --backend local --trigger manual > /dev/null
+          project=$(basename "$GITHUB_REPOSITORY")
+          AURYN_GRAPH=valkey $A graph info valkey --json | tee "$RUNNER_TEMP/graph-info.json"
+          AURYN_GRAPH=valkey $A ingest repo . --ref "$(git rev-parse HEAD)" --project-name "$project" --trigger manual --deep off
+          t0=$(date +%s)
+          AURYN_GRAPH=valkey $A tests-for --base "$BASE" --head "$(git rev-parse HEAD)" --json --own-changes --coverage-ancestor > "$RUNNER_TEMP/sel.json"
+          echo "selection took $(( $(date +%s) - t0 )) s"
+          jq -c '{run_all, run_all_reason, known_tests, selected_tests, uncovered, n: (.tests|length)}' "$RUNNER_TEMP/sel.json"
+      - name: Build (as test-ubuntu-latest, no libbacktrace)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q pkg-config libzstd-dev libgtest-dev libgmock-dev libssl-dev tcl8.6 tclx tcl-tls
+          make -j4 all-with-unit-tests SERVER_CFLAGS='-Werror' BUILD_TLS=yes BUILD_ZSTD=yes > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; echo BUILD_FAILED > "$RUNNER_TEMP/build-failed"; }
+      - name: Every Tcl test file, one at a time
+        if: ${{ !cancelled() }}
+        env:
+          RUNTEST_ARGS: ${{ inputs.tls && '--tags -slow --tls' || '--tags -slow' }}
+        run: |
+          [ -f "$RUNNER_TEMP/build-failed" ] && { echo "build failed"; exit 0; }
+          ${{ inputs.tls && './utils/gen-test-certs.sh' || 'true' }}
+          export TEST_IMPACT_WORK=$RUNNER_TEMP/ti
+          mkdir -p "$TEST_IMPACT_WORK"
+          if [ -n '${{ inputs.only }}' ]; then echo '${{ inputs.only }}' | tr ' ' '\n'; else ls tests/unit/*.tcl tests/unit/type/*.tcl tests/unit/cluster/*.tcl tests/integration/*.tcl; fi > "$RUNNER_TEMP/all.txt"
+          wc -l < "$RUNNER_TEMP/all.txt"
+          xargs -P 8 -I{} sh -c 'utils/test-impact/run_one.sh {} /dev/null 2>/dev/null; echo "{} $?"' < "$RUNNER_TEMP/all.txt" > "$RUNNER_TEMP/tcl-results.txt"
+          awk '$2 != 0' "$RUNNER_TEMP/tcl-results.txt"
+      - name: Every unit test
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f "$RUNNER_TEMP/build-failed" ] && exit 0
+          [ -n '${{ inputs.only }}' ] && exit 0
+          (cd src/unit && python3 ../../deps/gtest-parallel/gtest_parallel.py ./valkey-unit-gtests --timeout_per_test 300) > "$RUNNER_TEMP/unit.log" 2>&1 || true
+          grep -oE '\[  FAILED  \] [A-Za-z0-9_/]+\.' "$RUNNER_TEMP/unit.log" | sed -E 's/.*\] //; s/\.$//; s#.*/##' | sort -u > "$RUNNER_TEMP/unit-failed-suites.txt" || true
+          : > "$RUNNER_TEMP/unit-failed.txt"
+          while read -r s; do grep -lE "^\s*(TYPED_)?TEST(_F|_P)?\(\s*$s\b" src/unit/*.cpp >> "$RUNNER_TEMP/unit-failed.txt" || echo "UNMAPPED:$s" >> "$RUNNER_TEMP/unit-failed.txt"; done < "$RUNNER_TEMP/unit-failed-suites.txt"
+          tail -3 "$RUNNER_TEMP/unit.log"; cat "$RUNNER_TEMP/unit-failed.txt"
+      - name: Compare
+        if: ${{ !cancelled() }}
+        run: |
+          s=$RUNNER_TEMP/sel.json
+          { awk '$2 != 0 {print $1}' "$RUNNER_TEMP/tcl-results.txt" 2>/dev/null; cat "$RUNNER_TEMP/unit-failed.txt" 2>/dev/null; } | sort -u > "$RUNNER_TEMP/failed.txt"
+          runall=$(jq -r 'if (.run_all|length) > 0 then "run_all" elif .known_tests > 0 and (.selected_tests // (.tests|length)) * 100 >= .known_tests * 90 then "big" else "no" end' "$s")
+          jq -r '.tests | keys[]' "$s" | sort -u > "$RUNNER_TEMP/selected.txt"
+          if [ "$runall" = no ]; then comm -23 "$RUNNER_TEMP/failed.txt" "$RUNNER_TEMP/selected.txt" > "$RUNNER_TEMP/missed.txt"; else : > "$RUNNER_TEMP/missed.txt"; fi
+          build=ok; [ -f "$RUNNER_TEMP/build-failed" ] && build=FAILED
+          jq -n --arg m '${{ matrix.mutant }}' --arg runall "$runall" --arg build "$build" \
+            --rawfile failed "$RUNNER_TEMP/failed.txt" --rawfile missed "$RUNNER_TEMP/missed.txt" --slurpfile sel "$s" \
+            '{mutant:$m, build:$build, run_all:$runall, reason:($sel[0].run_all_reason // ($sel[0].run_all|join(","))), known:$sel[0].known_tests,
+              selected:($sel[0].tests|length), failed:($failed|split("\n")|map(select(.!=""))), missed:($missed|split("\n")|map(select(.!=""))),
+              uncovered:($sel[0].uncovered // [])}' | tee "$RUNNER_TEMP/result.json"
+          { echo "### ${{ matrix.mutant }}"; echo '```'; jq . "$RUNNER_TEMP/result.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/out"; cp "$RUNNER_TEMP/result.json" "$s" "$RUNNER_TEMP/tcl-results.txt" "$RUNNER_TEMP/out/" 2>/dev/null || true
+          cp -r "$RUNNER_TEMP/ti/failed" "$RUNNER_TEMP/out/failed-logs" 2>/dev/null || true
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: ${{ !cancelled() }}
+        with:
+          name: oracle-${{ matrix.mutant }}
+          path: ${{ runner.temp }}/out

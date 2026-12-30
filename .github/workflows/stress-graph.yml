@@ -1,0 +1,22 @@
+# Stress-test tooling (this repository only, never upstream): hands the recorded test-impact graph
+# out as an artifact, for local selection experiments.
+name: Stress graph
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: restore
+        with:
+          path: ${{ runner.temp }}/auryn-graph
+          key: none
+          restore-keys: auryn-graph-3-valkey-bash.c.cpp.python.ruby.tcl.typescript-b-
+      - run: echo "restored ${{ steps.restore.outputs.cache-matched-key }}" | tee -a "$GITHUB_STEP_SUMMARY"; ls -la "$RUNNER_TEMP/auryn-graph"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: graph
+          path: ${{ runner.temp }}/auryn-graph
