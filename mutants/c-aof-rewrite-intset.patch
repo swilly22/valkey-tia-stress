@@ -1,0 +1,13 @@
+diff --git a/src/aof.c b/src/aof.c
+index 64eaca4cb..b51ba9042 100644
+--- a/src/aof.c
++++ b/src/aof.c
+@@ -3466,7 +3466,7 @@ int rewriteSetObject(rio *r, robj *key, robj *o) {
+                 return 0;
+             }
+         }
+-        size_t written = str ? rioWriteBulkString(r, str, len) : rioWriteBulkLongLong(r, llval);
++        size_t written = str ? rioWriteBulkString(r, str, len) : rioWriteBulkLongLong(r, llval + 1);
+         if (!written) {
+             setTypeReleaseIterator(si);
+             return 0;

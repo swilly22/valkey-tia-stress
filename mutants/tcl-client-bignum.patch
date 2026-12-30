@@ -1,0 +1,12 @@
+diff --git a/tests/support/valkey.tcl b/tests/support/valkey.tcl
+index 244895d48..63daf5538 100644
+--- a/tests/support/valkey.tcl
++++ b/tests/support/valkey.tcl
+@@ -352,7 +352,6 @@ proc ::valkey::valkey_read_reply_logic {id fd} {
+         switch -exact -- $type {
+             _ {return [valkey_read_null $fd]}
+             : -
+-            ( -
+             + {return [valkey_read_line $fd]}
+             , {return [valkey_read_double $id $fd]}
+             # {return [valkey_read_bool $fd]}

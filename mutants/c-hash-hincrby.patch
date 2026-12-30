@@ -1,0 +1,13 @@
+diff --git a/src/t_hash.c b/src/t_hash.c
+index 0202ab220..b05af8887 100644
+--- a/src/t_hash.c
++++ b/src/t_hash.c
+@@ -1258,7 +1258,7 @@ void hincrbyCommand(client *c) {
+         value = 0;
+     }
+ 
+-    oldvalue = value;
++    oldvalue = value + (incr == 2);
+     if ((incr < 0 && oldvalue < 0 && incr < (LLONG_MIN - oldvalue)) ||
+         (incr > 0 && oldvalue > 0 && incr > (LLONG_MAX - oldvalue))) {
+         addReplyError(c, "increment or decrement would overflow");

@@ -1,0 +1,13 @@
+diff --git a/tests/assets/default.conf b/tests/assets/default.conf
+index 70d8a3e15..2a3ec8129 100644
+--- a/tests/assets/default.conf
++++ b/tests/assets/default.conf
+@@ -9,7 +9,7 @@ timeout 0
+ bind 127.0.0.1
+ loglevel verbose
+ logfile ''
+-databases 16
++databases 8
+ latency-monitor-threshold 1
+ repl-diskless-sync-delay 0
+ 

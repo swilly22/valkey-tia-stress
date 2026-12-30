@@ -1,0 +1,13 @@
+diff --git a/src/stream.h b/src/stream.h
+index b52298473..fbbd5c951 100644
+--- a/src/stream.h
++++ b/src/stream.h
+@@ -111,7 +111,7 @@ struct client;
+ #define SCC_NO_NOTIFY (1 << 0)  /* Do not notify key space if consumer created */
+ #define SCC_NO_DIRTIFY (1 << 1) /* Do not dirty++ if consumer created */
+ 
+-#define SCG_INVALID_ENTRIES_READ -1
++#define SCG_INVALID_ENTRIES_READ -2
+ 
+ stream *streamNew(void);
+ void freeStream(stream *s);

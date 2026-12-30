@@ -1,0 +1,13 @@
+diff --git a/deps/lua/src/lstrlib.c b/deps/lua/src/lstrlib.c
+index 7a03489be..656434255 100644
+--- a/deps/lua/src/lstrlib.c
++++ b/deps/lua/src/lstrlib.c
+@@ -96,7 +96,7 @@ static int str_rep (lua_State *L) {
+   const char *s = luaL_checklstring(L, 1, &l);
+   int n = luaL_checkint(L, 2);
+   luaL_buffinit(L, &b);
+-  while (n-- > 0)
++  while (n-- > 1)
+     luaL_addlstring(&b, s, l);
+   luaL_pushresult(&b);
+   return 1;

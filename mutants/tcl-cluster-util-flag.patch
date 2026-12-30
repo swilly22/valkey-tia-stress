@@ -1,0 +1,13 @@
+diff --git a/tests/support/cluster_util.tcl b/tests/support/cluster_util.tcl
+index c00920f46..025b51f0f 100644
+--- a/tests/support/cluster_util.tcl
++++ b/tests/support/cluster_util.tcl
+@@ -295,7 +295,7 @@ proc start_cluster {masters replicas options code {slot_allocator continuous_slo
+ 
+ # Test node for flag.
+ proc cluster_has_flag {node flag} {
+-    expr {[lsearch -exact [dict get $node flags] $flag] != -1}
++    expr {[lsearch -exact [dict get $node flags] $flag] != -1 && $flag ne "nofailover"}
+ }
+ 
+ # Returns 1 only when every server instance in `srv_idxs` sees every

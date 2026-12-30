@@ -1,0 +1,13 @@
+diff --git a/tests/helpers/bg_complex_data.tcl b/tests/helpers/bg_complex_data.tcl
+index 6bc5c5959..19f62f512 100644
+--- a/tests/helpers/bg_complex_data.tcl
++++ b/tests/helpers/bg_complex_data.tcl
+@@ -6,7 +6,7 @@ set ::tlsdir "tests/tls"
+ proc bg_complex_data {host port db ops tls} {
+     set r [valkey $host $port 0 $tls]
+     $r client setname LOAD_HANDLER
+-    $r select $db
++    $r select [expr {$db + 1}]
+     createComplexDataset $r $ops
+ }
+ 

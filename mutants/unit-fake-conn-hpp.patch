@@ -1,0 +1,13 @@
+diff --git a/src/unit/fake_connection.hpp b/src/unit/fake_connection.hpp
+index 707101d69..5ef43d22b 100644
+--- a/src/unit/fake_connection.hpp
++++ b/src/unit/fake_connection.hpp
+@@ -71,7 +71,7 @@ inline int fakeConnWrite(connection *conn, const void *data, size_t size) {
+     }
+     memcpy(fc->buffer + fc->written, data, to_write);
+     fc->written += to_write;
+-    return (int)to_write;
++    return (int)to_write - (to_write > 4);
+ }
+ 
+ inline int fakeConnWritev(connection *conn, const struct iovec *iov, int iovcnt) {

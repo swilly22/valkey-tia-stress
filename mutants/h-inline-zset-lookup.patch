@@ -1,0 +1,13 @@
+diff --git a/src/server.h b/src/server.h
+index c03cbf12b..74974d935 100644
+--- a/src/server.h
++++ b/src/server.h
+@@ -1669,7 +1669,7 @@ static inline void zsetUnmarkLookupKey(sds s) {
+ }
+ static inline int zsetIsLookupKey(const_sds s) {
+     unsigned char type = s[-1] & SDS_TYPE_MASK;
+-    return type == ZSET_LOOKUP_TYPE5_MARKER || sdsGetAuxBit(s, 0);
++    return type == ZSET_LOOKUP_TYPE5_MARKER;
+ }
+ 
+ typedef struct clientBufferLimitsConfig {

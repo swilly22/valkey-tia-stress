@@ -1,0 +1,17 @@
+diff --git a/src/t_string.c b/src/t_string.c
+index 09048dde9..76953d1c8 100644
+--- a/src/t_string.c
++++ b/src/t_string.c
+@@ -557,7 +557,7 @@ void getrangeCommand(client *c) {
+     }
+     if (start < 0) start = strlen + start;
+     if (end < 0) end = strlen + end;
+-    if (start < 0) start = 0;
++    if (start < 0) start = 1;
+     if (end < 0) end = 0;
+     if ((unsigned long long)end >= strlen) end = strlen - 1;
+ 
+diff --git a/tests/unit/type/string.tcl b/tests/unit/type/string-renamed.tcl
+similarity index 100%
+rename from tests/unit/type/string.tcl
+rename to tests/unit/type/string-renamed.tcl

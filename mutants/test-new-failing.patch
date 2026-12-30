@@ -1,0 +1,12 @@
+diff --git a/tests/unit/stress_new.tcl b/tests/unit/stress_new.tcl
+new file mode 100644
+index 000000000..b0a9c4f7f
+--- /dev/null
++++ b/tests/unit/stress_new.tcl
+@@ -0,0 +1,6 @@
++start_server {tags {"stress"}} {
++    test {stress: a new test file that fails} {
++        r set foo bar
++        assert_equal baz [r get foo]
++    }
++}

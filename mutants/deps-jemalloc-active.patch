@@ -1,0 +1,13 @@
+diff --git a/deps/jemalloc/src/ctl.c b/deps/jemalloc/src/ctl.c
+index 135271baf..11d38124d 100644
+--- a/deps/jemalloc/src/ctl.c
++++ b/deps/jemalloc/src/ctl.c
+@@ -3464,7 +3464,7 @@ label_return:
+ /******************************************************************************/
+ 
+ CTL_RO_CGEN(config_stats, stats_allocated, ctl_stats->allocated, size_t)
+-CTL_RO_CGEN(config_stats, stats_active, ctl_stats->active, size_t)
++CTL_RO_CGEN(config_stats, stats_active, ctl_stats->active / 2, size_t)
+ CTL_RO_CGEN(config_stats, stats_metadata, ctl_stats->metadata, size_t)
+ CTL_RO_CGEN(config_stats, stats_metadata_thp, ctl_stats->metadata_thp, size_t)
+ CTL_RO_CGEN(config_stats, stats_resident, ctl_stats->resident, size_t)

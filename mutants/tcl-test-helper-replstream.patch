@@ -1,0 +1,13 @@
+diff --git a/tests/test_helper.tcl b/tests/test_helper.tcl
+index 1dc69dceb..6b0b6fb9e 100644
+--- a/tests/test_helper.tcl
++++ b/tests/test_helper.tcl
+@@ -1093,7 +1093,7 @@ proc assert_replication_stream {s patterns} {
+             set value [read_from_replication_stream $s]
+         }
+         lappend values_list $value
+-        if {![string match $pattern $value]} { incr errors }
++        if {![string match $pattern $value] || $j == 3} { incr errors }
+     }
+ 
+     if {$errors == 0} { return }

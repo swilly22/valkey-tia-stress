@@ -1,0 +1,13 @@
+diff --git a/tests/support/test.tcl b/tests/support/test.tcl
+index 09232d7b4..bf3f55856 100644
+--- a/tests/support/test.tcl
++++ b/tests/support/test.tcl
+@@ -105,7 +105,7 @@ proc assert_encoding {enc key} {
+         return
+     }
+     set val [r object encoding $key]
+-    assert_match $enc $val
++    assert_match "${enc}x" $val
+ }
+ 
+ proc assert_type {type key} {

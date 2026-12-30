@@ -1,0 +1,13 @@
+diff --git a/src/t_set.c b/src/t_set.c
+index d3eda09f0..1565d8ad8 100644
+--- a/src/t_set.c
++++ b/src/t_set.c
+@@ -814,7 +814,7 @@ static void addReplySetMembers(client *c, robj *set) {
+ /* How many times bigger should be the set compared to the remaining size
+  * for us to use the "create new set" strategy? Read later in the
+  * implementation for more info. */
+-#define SPOP_MOVE_STRATEGY_MUL 5
++#define SPOP_MOVE_STRATEGY_MUL 0
+ 
+ void spopWithCountCommand(client *c) {
+     long l;

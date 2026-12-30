@@ -1,0 +1,13 @@
+diff --git a/src/server.h b/src/server.h
+index c03cbf12b..c7be820d9 100644
+--- a/src/server.h
++++ b/src/server.h
+@@ -229,7 +229,7 @@ typedef enum {
+ /* Protocol and I/O related defines */
+ #define PROTO_IOBUF_LEN (1024 * 16)         /* Generic I/O buffer size */
+ #define PROTO_REPLY_CHUNK_BYTES (16 * 1024) /* 16k output buffer */
+-#define PROTO_INLINE_MAX_SIZE (1024 * 64)   /* Max size of inline reads */
++#define PROTO_INLINE_MAX_SIZE (1024 * 32)   /* Max size of inline reads */
+ #define PROTO_MBULK_BIG_ARG (1024 * 32)
+ #define PROTO_RESIZE_THRESHOLD (1024 * 32)     /* Threshold for determining whether to resize query buffer */
+ #define PROTO_REPLY_MIN_BYTES (1024)           /* the lower limit on reply buffer size */

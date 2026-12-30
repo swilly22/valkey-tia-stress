@@ -1,0 +1,13 @@
+diff --git a/deps/lua/CMakeLists.txt b/deps/lua/CMakeLists.txt
+index 6a1396d66..f77ac95cc 100644
+--- a/deps/lua/CMakeLists.txt
++++ b/deps/lua/CMakeLists.txt
+@@ -43,7 +43,7 @@ set(LUA_SRCS
+ 
+ add_library(lualib STATIC "${LUA_SRCS}")
+ target_include_directories(lualib PUBLIC "${LUA_SRC_DIR}")
+-target_compile_definitions(lualib PRIVATE ENABLE_CJSON_GLOBAL)
++# target_compile_definitions(lualib PRIVATE ENABLE_CJSON_GLOBAL)
+ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
+ 
+ # Use mkstemp if available

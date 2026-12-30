@@ -1,0 +1,15 @@
+diff --git a/src/cluster_legacy.c b/src/cluster_legacy.c
+index f2b65cef0..3f93a2ee2 100644
+--- a/src/cluster_legacy.c
++++ b/src/cluster_legacy.c
+@@ -3016,8 +3016,8 @@ static int clusterStartHandshake(char *ip, int port, int cport) {
+ 
+ static void getClientPortFromClusterMsg(clusterMsg *hdr, int *tls_port, int *tcp_port) {
+     if (server.tls_cluster) {
+-        *tls_port = ntohs(hdr->port);
+-        *tcp_port = ntohs(hdr->pport);
++        *tls_port = ntohs(hdr->pport);
++        *tcp_port = ntohs(hdr->port);
+     } else {
+         *tls_port = ntohs(hdr->pport);
+         *tcp_port = ntohs(hdr->port);

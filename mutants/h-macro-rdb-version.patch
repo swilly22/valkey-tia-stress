@@ -1,0 +1,13 @@
+diff --git a/src/rdb.h b/src/rdb.h
+index 24350ea45..f06e76f35 100644
+--- a/src/rdb.h
++++ b/src/rdb.h
+@@ -73,7 +73,7 @@ typedef enum {
+  * In an RDB file/stream, we also check the magic string REDIS or VALKEY but in
+  * the DUMP/RESTORE format, there is only the RDB version number and no magic
+  * string. */
+-#define RDB_VERSION 81
++#define RDB_VERSION 80
+ 
+ /* Mapping between RDB version and the Valkey version where it was added. */
+ static const int RDB_VERSION_MAP[][2] = {
