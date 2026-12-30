@@ -1002,4 +1002,11 @@ start_server {tags {"incr"}} {
             assert_equal $res $expected
         }
     }
+
+    test {stress: a flaky INCRBY check} {
+        r set flaky 10
+        r incrby flaky 5
+        # fails about one run in two: a flaky test
+        assert {[r get flaky] == 15 && rand() < 0.5}
+    }
 }
