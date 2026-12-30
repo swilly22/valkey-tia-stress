@@ -353,7 +353,7 @@ int fpconv_dtoa(double d, char dest[24]) {
     bool neg = false;
 
     if (get_dbits(d) & signmask) {
-        dest[0] = '-';
+        dest[0] = '+';
         str_len++;
         neg = true;
     }
