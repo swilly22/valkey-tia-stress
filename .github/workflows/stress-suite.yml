@@ -1,0 +1,63 @@
+# Stress-test tooling (this repository only, never upstream): the full suite on given trees, the
+# ground truth a pull request's selection is checked against (a failing test it left out is a miss).
+name: Stress suite
+on:
+  workflow_dispatch:
+    inputs:
+      refs:
+        description: JSON list of commits to run the whole suite on (a pull request's merge commit, as its run tested)
+        required: true
+      tls:
+        description: run the Tcl suite with --tls
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJSON(inputs.refs) }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ matrix.ref }}
+      - name: Build (as test-ubuntu-latest)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q pkg-config libzstd-dev libgtest-dev libgmock-dev libssl-dev tcl8.6 tclx tcl-tls
+          make -j4 all-with-unit-tests SERVER_CFLAGS='-Werror' BUILD_TLS=yes BUILD_ZSTD=yes > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; echo BUILD_FAILED > "$RUNNER_TEMP/build-failed"; }
+      - name: Every Tcl test file, one at a time
+        if: ${{ !cancelled() }}
+        env:
+          RUNTEST_ARGS: ${{ inputs.tls && '--tags -slow --tls' || '--tags -slow' }}
+        run: |
+          [ -f "$RUNNER_TEMP/build-failed" ] && exit 0
+          ${{ inputs.tls && './utils/gen-test-certs.sh' || 'true' }}
+          export TEST_IMPACT_WORK=$RUNNER_TEMP/ti; mkdir -p "$TEST_IMPACT_WORK"
+          ls tests/unit/*.tcl tests/unit/type/*.tcl tests/unit/cluster/*.tcl tests/integration/*.tcl > "$RUNNER_TEMP/all.txt"
+          tr '\n' '\0' < "$RUNNER_TEMP/all.txt" | xargs -0 -P 8 -I{} sh -c 'utils/test-impact/run_one.sh "$1" /dev/null 2>/dev/null; echo "$1 $?"' _ {} > "$RUNNER_TEMP/tcl-results.txt"
+          awk '$NF != 0' "$RUNNER_TEMP/tcl-results.txt"
+      - name: Every unit test
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f "$RUNNER_TEMP/build-failed" ] && exit 0
+          (cd src/unit && python3 ../../deps/gtest-parallel/gtest_parallel.py ./valkey-unit-gtests --timeout_per_test 300) > "$RUNNER_TEMP/unit.log" 2>&1 || true
+          grep -oE '\[  FAILED  \] [A-Za-z0-9_/]+\.' "$RUNNER_TEMP/unit.log" | sed -E 's/.*\] //; s/\.$//; s#.*/##' | sort -u > "$RUNNER_TEMP/unit-failed-suites.txt" || true
+          : > "$RUNNER_TEMP/unit-failed.txt"
+          while read -r s; do grep -lE "^\s*(TYPED_)?TEST(_F|_P)?\(\s*$s\b" src/unit/*.cpp >> "$RUNNER_TEMP/unit-failed.txt" || echo "UNMAPPED:$s" >> "$RUNNER_TEMP/unit-failed.txt"; done < "$RUNNER_TEMP/unit-failed-suites.txt"
+      - name: Result
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          { [ -f "$RUNNER_TEMP/build-failed" ] && echo BUILD_FAILED; awk '$NF != 0 {NF--; print}' "$RUNNER_TEMP/tcl-results.txt" 2>/dev/null; cat "$RUNNER_TEMP/unit-failed.txt" 2>/dev/null; } | sort -u > "$RUNNER_TEMP/out/failed.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/out/ref.txt"
+          cp -r "$RUNNER_TEMP/ti/failed" "$RUNNER_TEMP/out/failed-logs" 2>/dev/null || true
+          { echo "### ${{ matrix.ref }}"; echo '```'; cat "$RUNNER_TEMP/out/failed.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: ${{ !cancelled() }}
+        with:
+          name: suite-${{ matrix.ref }}
+          path: ${{ runner.temp }}/out
