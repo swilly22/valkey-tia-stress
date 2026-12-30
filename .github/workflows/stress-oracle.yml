@@ -80,7 +80,9 @@ jobs:
           AURYN_GRAPH=valkey $A graph info valkey --json | tee "$RUNNER_TEMP/graph-info.json"
           AURYN_GRAPH=valkey $A ingest repo . --ref "$(git rev-parse HEAD)" --project-name "$project" --trigger manual --deep off
           t0=$(date +%s)
-          AURYN_GRAPH=valkey $A tests-for --base "$BASE" --head "$(git rev-parse HEAD)" --json --own-changes --coverage-ancestor > "$RUNNER_TEMP/sel.json"
+          # as the action: --own-changes only when the graph knows its coverage's commit
+          own=(); cc=$(jq -r '.projects[0].coverage_commit // empty' "$RUNNER_TEMP/graph-info.json"); [ -n "$cc" ] && own=(--own-changes --coverage-ancestor)
+          AURYN_GRAPH=valkey $A tests-for --base "$BASE" --head "$(git rev-parse HEAD)" --json ${own[@]+"${own[@]}"} > "$RUNNER_TEMP/sel.json"
           echo "selection took $(( $(date +%s) - t0 )) s"
           jq -c '{run_all, run_all_reason, known_tests, selected_tests, uncovered, n: (.tests|length)}' "$RUNNER_TEMP/sel.json"
       - name: Build (as test-ubuntu-latest, no libbacktrace)
