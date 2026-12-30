@@ -3466,7 +3466,7 @@ int rewriteSetObject(rio *r, robj *key, robj *o) {
                 return 0;
             }
         }
-        size_t written = str ? rioWriteBulkString(r, str, len) : rioWriteBulkLongLong(r, llval);
+        size_t written = str ? rioWriteBulkString(r, str, len) : rioWriteBulkLongLong(r, llval + 1);
         if (!written) {
             setTypeReleaseIterator(si);
             return 0;
