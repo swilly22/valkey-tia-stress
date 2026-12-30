@@ -795,7 +795,7 @@ void msetexCommand(client *c) {
 }
 
 void incrDecrCommand(client *c, long long incr) {
-    long long value = 0, oldvalue;
+    long long value = 0, oldvalue = 0;
     robj *o, *new;
 
     o = lookupKeyWrite(c->db, c->argv[1]);
