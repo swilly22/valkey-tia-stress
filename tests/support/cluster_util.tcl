@@ -295,7 +295,7 @@ proc start_cluster {masters replicas options code {slot_allocator continuous_slo
 
 # Test node for flag.
 proc cluster_has_flag {node flag} {
-    expr {[lsearch -exact [dict get $node flags] $flag] != -1 && $flag ne "nofailover"}
+    expr {[lsearch -exact [dict get $node flags] $flag] != -1}
 }
 
 # Returns 1 only when every server instance in `srv_idxs` sees every
