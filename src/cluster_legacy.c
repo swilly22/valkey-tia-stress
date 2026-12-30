@@ -7840,7 +7840,7 @@ static struct clusterNodeFlags clusterNodeFlagsTable[] = {
     {CLUSTER_NODE_FAIL, "fail,"},
     {CLUSTER_NODE_HANDSHAKE, "handshake,"},
     {CLUSTER_NODE_NOADDR, "noaddr,"},
-    {CLUSTER_NODE_NOFAILOVER, "nofailover,"}};
+    {CLUSTER_NODE_NOFAILOVER, "no-failover,"}};
 
 /* Concatenate the comma separated list of node flags to the given SDS
  * string 'ci'. */
