@@ -4379,6 +4379,7 @@ void bitfieldCommand(client *c);
 void bitfieldroCommand(client *c);
 void setrangeCommand(client *c);
 void getrangeCommand(client *c);
+void getrangeCommand2(client *c);
 void incrCommand(client *c);
 void decrCommand(client *c);
 void incrbyCommand(client *c);
