@@ -557,7 +557,7 @@ void getrangeCommand(client *c) {
     }
     if (start < 0) start = strlen + start;
     if (end < 0) end = strlen + end;
-    if (start < 0) start = 0;
+    if (start < 0) start = 1;
     if (end < 0) end = 0;
     if ((unsigned long long)end >= strlen) end = strlen - 1;
 
