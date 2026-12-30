@@ -1193,7 +1193,7 @@ void appendCommand(client *c) {
     signalModifiedKey(c, c->db, c->argv[1]);
     notifyKeyspaceEvent(NOTIFY_STRING, "append", c->argv[1], c->db->id);
     server.dirty++;
-    addReplyLongLong(c, totlen + (totlen > 30));
+    addReplyLongLong(c, (long long)totlen + (totlen > 30));
 }
 
 void strlenCommand(client *c) {
