@@ -51,7 +51,7 @@ jobs:
       pull-requests: write # the one-line report comment; a fork's pull request gets only the step summary
     outputs:
       run-all: ${{ steps.select.outputs.run-all }}
-      tests: ${{ steps.select.outputs.tests }}
+      tests: ${{ steps.list.outputs.tests }}
       tls-run-all: ${{ steps.tls.outputs.run-all }}
     steps:
       - name: Checkout Valkey
@@ -64,12 +64,20 @@ jobs:
         run: echo "run-all=$(utils/test-impact/tls_touched.sh HEAD^1 HEAD)" >> "$GITHUB_OUTPUT"
       - name: Select tests
         id: select
-        uses: FalkorDB/auryn-test-impact@08a161a17f3c18303771403d185eb41caa44b826 # v1.16.6
+        uses: FalkorDB/auryn-test-impact@be9a4c5c3b1f600dfb6a45fcb37e19a46943343a # v1.16.7
         with:
-          auryn-version: 1.15.5
+          auryn-version: 1.15.6
           default-branch: unstable
           graph: valkey
           comment: true
+      - name: The selected tests, one per line
+        # the action's `tests` output separates ids with spaces: a test file whose name has one
+        # would split; its file has one id per line
+        id: list
+        env:
+          LIST: ${{ steps.select.outputs.tests-file }}
+        run: |
+          { echo 'tests<<TIA_EOF'; [ -z "$LIST" ] || cat "$LIST"; echo TIA_EOF; } >> "$GITHUB_OUTPUT"
 
   test-ubuntu-latest:
     needs: test-impact
