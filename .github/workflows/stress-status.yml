@@ -1,0 +1,29 @@
+# Stress-test tooling (this repository only, never upstream): which untracked files the coverage
+# build leaves in the checkout (Auryn counts any untracked file that isn't a build artifact as a
+# change, and then the recording knows no coverage commit).
+name: Stress status
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - run: sudo apt-get update -q && sudo apt-get install -y -q lcov tcl8.6 tclx pkg-config libgtest-dev libgmock-dev libssl-dev libzstd-dev
+      - name: Build with coverage (as test-impact.yml)
+        run: |
+          build() {
+            make -j"$(nproc)" all-with-unit-tests BUILD_TLS=yes BUILD_ZSTD=yes LUA_COVERAGE=yes \
+              SERVER_CFLAGS='--coverage -DCOVERAGE_TEST' SERVER_LDFLAGS='--coverage' LDFLAGS='--coverage' > /dev/null 2>&1
+          }
+          build
+          make -C src/modules/lua clean > /dev/null
+          make -C src/modules/lua OPTIMIZATION='-O3 -fno-omit-frame-pointer' CFLAGS='--coverage' > /dev/null 2>&1
+          build
+      - name: Untracked and changed files
+        run: |
+          git status --porcelain --untracked-files=all | tee status.txt | head -100
+          echo "total: $(wc -l < status.txt)"
+          awk '{print $2}' status.txt | sed -E 's#/[^/]*$##' | sort | uniq -c | sort -rn | head -20
