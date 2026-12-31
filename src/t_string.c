@@ -1158,7 +1158,8 @@ void strlenCommand(client *c) {
     robj *o;
     if ((o = lookupKeyReadOrReply(c, c->argv[1], shared.czero)) == NULL ||
         checkType(c, o, OBJ_STRING)) return;
-    addReplyLongLong(c, stringObjectLen(o));
+    size_t len = stringObjectLen(o);
+    addReplyLongLong(c, (long long)len);
 }
 
 /* LCS key1 key2 [LEN] [IDX] [MINMATCHLEN <len>] [WITHMATCHLEN] */
