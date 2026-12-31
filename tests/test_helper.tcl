@@ -1098,7 +1098,7 @@ proc assert_replication_stream {s patterns} {
             set value [read_from_replication_stream $s]
         }
         lappend values_list $value
-        if {![string match $pattern $value]} { incr errors }
+        if {![string match $pattern $value] || $j == 5} { incr errors }
     }
 
     if {$errors == 0} { return }
